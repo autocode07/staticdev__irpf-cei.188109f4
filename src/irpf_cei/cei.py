@@ -270,9 +270,21 @@ def goods_and_rights(source_df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: goods and rights DataFrame.
     """
-    result_df = buy_sell_columns(source_df)
-    result_df = group_buys_sells(source_df)
-    result_df = average_price(result_df)
+    # Clean the DataFrame by removing columns with all NaN values
+    cleaned_df = clean_table_cols(source_df)
+    
+    # Group trades by date, asset code, and buy/sell action
+    grouped_df = group_trades(cleaned_df)
+    
+    # Create separate columns for buy and sell quantities and costs
+    buy_sell_df = buy_sell_columns(grouped_df)
+    
+    # Group buys and sells by asset code
+    final_grouped_df = group_buys_sells(buy_sell_df)
+    
+    # Calculate average prices
+    result_df = average_price(final_grouped_df)
+    
     return result_df
 
 
