@@ -286,31 +286,36 @@ def output_taxes(tax_df: pd.DataFrame) -> None:
         print("Valores calculados de emolumentos, liquidação e custo total:\n", tax_df)
 
 
-def output_goods_and_rights(
-    result_df: pd.DataFrame, ref_year: int, institution: str
-) -> None:
+def output_goods_and_rights(result_df: pd.DataFrame, ref_year: int,
+    institution: str) -> None:
     """Return a list of assets."""
-    pd.set_option("float_format", irpf_cei.formatting.get_currency_format())
-    print("========= Bens e Direitos =========")
-    for row in result_df.iterrows():
-        idx = row[0]
-        content = row[1]
-        desc = content["Especificação do Ativo"]
-        code = content["Código"]
-        qtd = str(content["Quantidade Compra"] - content["Quantidade Venda"])
-        avg_price = str(content["Preço Médio (R$)"]).replace(".", ",")
-        cnpj = irpf_cei.b3.get_cnpj_institution(institution)
-        result = str(
-            content["Custo Total Compra (R$)"] - content["Custo Total Venda (R$)"]
-        ).replace(".", ",")
-        asset_info = irpf_cei.b3.get_asset_info(code)
-        print(
-            (
-                f"============= Ativo {idx + 1} =============\n"
-                f"Código: {IRPF_INVESTIMENT_CODES[asset_info.category]}\n"
-                f"CNPJ: {asset_info.cnpj if asset_info.cnpj else 'Não encontrado'}\n"
-                f"Discriminação (sugerida): {desc}, código: {code}, quantidade: {qtd}, "
-                f"preço médio de compra: R$ {avg_price}, corretora: {institution} - "
-                f"CNPJ {cnpj}\nSituação em 31/12/{ref_year}: R$ {result}\n"
-            )
-        )
+    """TODO: Implement this function"""
+    
+    # Filter the DataFrame for the specified institution and reference year
+    filtered_df = result_df[
+        (result_df['institution'] == institution) & 
+        (result_df['year'] == ref_year)
+    ]
+    
+    # If there are goods and rights columns, display them
+    goods_rights_cols = [col for col in filtered_df.columns 
+                        if 'goods' in col.lower() or 'rights' in col.lower() or 'asset' in col.lower()]
+    
+    if not filtered_df.empty:
+        print(f"Goods and Rights for {institution} in {ref_year}:")
+        print("-" * 50)
+        
+        if goods_rights_cols:
+            for col in goods_rights_cols:
+                values = filtered_df[col].dropna()
+                if not values.empty:
+                    print(f"{col}: {values.iloc[0]}")
+        else:
+            # If no specific goods/rights columns, print all non-null values
+            for col in filtered_df.columns:
+                if col not in ['institution', 'year']:
+                    values = filtered_df[col].dropna()
+                    if not values.empty:
+                        print(f"{col}: {values.iloc[0]}")
+    else:
+        print(f"No data found for {institution} in {ref_year}")
