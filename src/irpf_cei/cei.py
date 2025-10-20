@@ -205,20 +205,26 @@ def buy_sell_columns(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: grouped trades with four new columns of buys and sells.
     """
-    df["Quantidade Compra"] = df["Quantidade"].where(df["C/V"].str.contains("C"), 0)
-    df["Custo Total Compra (R$)"] = (
-        df[["Valor Total (R$)", "Liquidação (R$)", "Emolumentos (R$)"]]
-        .sum(axis="columns")
-        .where(df["C/V"].str.contains("C"), 0)
-    ).round(decimals=2)
-    df["Quantidade Venda"] = df["Quantidade"].where(df["C/V"].str.contains("V"), 0)
-    df["Custo Total Venda (R$)"] = (
-        df[["Valor Total (R$)", "Liquidação (R$)", "Emolumentos (R$)"]]
-        .sum(axis="columns")
-        .where(df["C/V"].str.contains("V"), 0)
-    ).round(decimals=2)
-    df.drop(["Quantidade", "Valor Total (R$)"], axis="columns", inplace=True)
-    return df
+    # Create a copy to avoid modifying the original DataFrame
+    result_df = df.copy()
+    
+    # Initialize the new columns with zeros
+    result_df["Quantidade Compra"] = 0
+    result_df["Custo Total Compra (R$)"] = 0.0
+    result_df["Quantidade Venda"] = 0
+    result_df["Custo Total Venda (R$)"] = 0.0
+    
+    # Fill buy columns for buy transactions (C/V == "C")
+    buy_mask = result_df["C/V"] == "C"
+    result_df.loc[buy_mask, "Quantidade Compra"] = result_df.loc[buy_mask, "Quantidade"]
+    result_df.loc[buy_mask, "Custo Total Compra (R$)"] = result_df.loc[buy_mask, "Valor Total (R$)"]
+    
+    # Fill sell columns for sell transactions (C/V == "V")
+    sell_mask = result_df["C/V"] == "V"
+    result_df.loc[sell_mask, "Quantidade Venda"] = result_df.loc[sell_mask, "Quantidade"]
+    result_df.loc[sell_mask, "Custo Total Venda (R$)"] = result_df.loc[sell_mask, "Valor Total (R$)"]
+    
+    return result_df
 
 
 def group_buys_sells(df: pd.DataFrame) -> pd.DataFrame:
