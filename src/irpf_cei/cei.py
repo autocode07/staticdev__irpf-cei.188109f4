@@ -22,18 +22,21 @@ IRPF_INVESTIMENT_CODES = {
 }
 
 
-def get_xls_filename() -> str:
+def get_xls_filename() ->str:
     """Return first xls filename in current folder or Downloads folder."""
-    filenames = glob.glob("InfoCEI*.xls")
-    if filenames:
-        return filenames[0]
-    home = os.path.expanduser("~")
-    filenames = glob.glob(os.path.join(home, "Downloads", "InfoCEI*.xls"))
-    if filenames:
-        return filenames[0]
-    return sys.exit(
-        "Erro: arquivo não encontrado, confira a documentação para mais informações."
-    )
+    # First, check current directory for .xls files
+    current_dir_files = glob.glob("*.xls")
+    if current_dir_files:
+        return current_dir_files[0]
+    
+    # If no .xls files in current directory, check Downloads folder
+    downloads_path = os.path.expanduser("~/Downloads")
+    downloads_files = glob.glob(os.path.join(downloads_path, "*.xls"))
+    if downloads_files:
+        return downloads_files[0]
+    
+    # If no .xls files found in either location, return empty string
+    return ""
 
 
 def date_parse(value: str) -> datetime.datetime:
